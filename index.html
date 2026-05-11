@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#000000">
+    <title>ROUSHAN LIVE</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+
+    <script>
+    (function(){
+        "use strict";
+        const THRESHOLD = 160;
+        let devtoolsOpen = false;
+
+        function detectDevTools() {
+            return (window.outerWidth - window.innerWidth > THRESHOLD) ||
+                   (window.outerHeight - window.innerHeight > THRESHOLD);
+        }
+
+        function destroyPage() {
+            if (devtoolsOpen) return;
+            devtoolsOpen = true;
+            document.documentElement.innerHTML = '';
+            document.body.innerHTML = '<div style="color:red;font-size:24px;text-align:center;margin-top:20vh;">⛔ SECURITY VIOLATION</div>';
+            throw new Error('DevTools detected');
+        }
+
+        if (detectDevTools()) destroyPage();
+        setInterval(() => { if (!devtoolsOpen && detectDevTools()) destroyPage(); }, 500);
+        document.addEventListener('contextmenu', e => e.preventDefault());
+    })();
+    </script>
+
+    <style>
+        /* RGB Animation Logic */
+        @keyframes rgbText {
+            0% { color: #ff0000; text-shadow: 0 0 15px rgba(255,0,0,0.6); }
+            20% { color: #ffff00; text-shadow: 0 0 15px rgba(255,255,0,0.6); }
+            40% { color: #00ff00; text-shadow: 0 0 15px rgba(0,255,0,0.6); }
+            60% { color: #00ffff; text-shadow: 0 0 15px rgba(0,255,255,0.6); }
+            80% { color: #0000ff; text-shadow: 0 0 15px rgba(0,0,255,0.6); }
+            100% { color: #ff00ff; text-shadow: 0 0 15px rgba(255,0,255,0.6); }
+        }
+
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* Header UI */
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 40px;
+        }
+        .brand-logo {
+            font-weight: 900;
+            font-size: 42px;
+            line-height: 0.9;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+            animation: rgbText 5s infinite linear;
+        }
+        .hz-badge {
+            background: rgba(255, 255, 255, 0.1);
+            color: #00FF00;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+        .timestamp {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.4);
+            font-weight: bold;
+            text-align: right;
+        }
+
+        /* Hero UI */
+        .hero-title {
+            font-size: 72px;
+            font-weight: 900;
+            text-align: center;
+            margin-top: 20px;
+            margin-bottom: 5px;
+            animation: rgbText 6s infinite linear;
+        }
+        .sub-text {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.5);
+            font-weight: bold;
+            letter-spacing: 2px;
+            font-size: 14px;
+            text-transform: uppercase;
+            margin-bottom: 40px;
+        }
+
+        /* Channel Card UI */
+        .channel-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .channel-card {
+            background: #0f0f0f;
+            border-radius: 60px;
+            padding: 60px 40px;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.2s;
+            border: 1px solid rgba(255,255,255,0.02);
+        }
+        .channel-card:active {
+            transform: scale(0.98);
+        }
+        .logo-placeholder {
+            width: 180px;
+            height: 100px;
+            background: #1a1a1a;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 40px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+        }
+        .channel-name {
+            font-size: 32px;
+            font-weight: 900;
+            margin-bottom: 12px;
+            text-align: center;
+            animation: rgbText 8s infinite linear;
+        }
+        .live-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #00FF00;
+            font-size: 16px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+        .dot {
+            width: 10px;
+            height: 10px;
+            background: #00FF00;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #00FF00;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    </style>
+</head>
+<body>
+    <div class="header-container">
+        <div class="brand-logo">ROUSHAN<br>LIVE</div>
+        <div>
+            <div class="hz-badge">240HZ ACTIVE</div>
+            <div class="timestamp" id="time-display">Loading...</div>
+        </div>
+    </div>
+
+    <h1 class="hero-title">Live Sports</h1>
+    <div class="sub-text">SELECT CHANNEL TO PLAY</div>
+
+    <div id="grid" class="channel-grid">
+        </div>
+
+    <script>
+        // 1. Dynamic Clock logic
+        function updateTime() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const dateStr = now.toLocaleDateString('en-GB');
+            document.getElementById('time-display').innerText = `${timeStr} | ${dateStr}`;
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        // 2. Channel API Data
+        const channelData = {
+            "s1":{"name":"Sony LIV Sports 1","streamUrl":"https://jiotvpllive.cdn.jio.com/bpk-tv/SonyLIV_Sports_1_MOB/WDVLive/index.mpd","clearKey":{"keyId":"4e4c5dba5bfe5a7c9338bc086eb80379","key":"b8e8932f440084e1d2b705fa52eef94b"}},
+            "s2":{"name":"Sony LIV Sports 2","streamUrl":"https://jiotvpllive.cdn.jio.com/bpk-tv/SonyLIV_Sports_2_MOB/WDVLive/index.mpd","clearKey":{"keyId":"ef24516ae38b50d18049343cd1cd998a","key":"eb4810ec250a1795a0019dba7881ff45"}},
+            "s3":{"name":"Sony LIV Sports 3","streamUrl":"https://jiotvpllive.cdn.jio.com/bpk-tv/SonyLIV_Sports_3_MOB/WDVLive/index.mpd","clearKey":{"keyId":"3afa887864e6545aa006db21aeb39054","key":"6b8cce271f3cd923d0df32d45b44f6df"}},
+            "s5":{"name":"Sony LIV Sports 5","streamUrl":"https://jiotvpllive.cdn.jio.com/bpk-tv/SonyLIV_Sports_5_MOB/WDVLive/index.mpd","clearKey":{"keyId":"cee8550bf50b569d8ad2ed0c5264f0d2","key":"565a95f1c332c03534e1e5fcc1ff9a8b"}},
+            "sidhu2":{"name":"Star Sports HD2 Hindi","streamUrl":"https://jiotvpllive.cdn.jio.com/bpk-tv/StarSportsHD2Hin_BTS/WDVLive/index.mpd?__hdnea__=st=1778472724~exp=1778494324~acl=/bpk-tv/StarSportsHD2Hin_BTS/WDVLive/*~hmac=72200589ef4075f957cf52cc25039c4dd37c4d901590f405df179ea408d8d663","clearKey":{"keyId":"bd1ea6a1c1fb5dcdb709434e0826bbc0","key":"f57f22cba32739ce7beb1fab3f3d060b"}},
+            "EN2":{"name":"Star Sports HD2","streamUrl":"https://jiotvpllive.cdn.jio.com/bpk-tv/Star_Sports_HD2_BTS/WDVLive/index.mpd?__hdnea__=st=1778472724~exp=1778494324~acl=/bpk-tv/Star_Sports_HD2_BTS/WDVLive/*~hmac=1863e3ce613df26ea251f0abfbca75e3bb00318b3a5d1589f56fb8846224390c","clearKey":{"keyId":"9457eb90129456fa8ea95e10ba4ac51e","key":"e620a970cea474c491ac78ae71a4d764"}},
+            "sidhu":{"name":"Star Sports HD1 Hindi","streamUrl":"https://jiotvpllive.cdn.jio.com/bpk-tv/Star_Sports_HD1_Hindi_BTS/WDVLive/index.mpd?__hdnea__=st=1778472723~exp=1778494323~acl=/bpk-tv/Star_Sports_HD1_Hindi_BTS/WDVLive/*~hmac=fa08f9d5efee122bb3b1ee110ed1073999adcd921307fdb54ed6817450d924d2","clearKey":{"keyId":"400131994b445d8c8817202248760fda","key":"2d56cb6f07a75b9aff165d534ae2bfc4"}},
+            "EN":{"name":"Star Sports HD1","streamUrl":"https://jiotvpllive.cdn.jio.com/bpk-tv/Star_Sports_HD1_BTS/WDVLive/index.mpd?__hdnea__=st=1778472723~exp=1778494323~acl=/bpk-tv/Star_Sports_HD1_BTS/WDVLive/*~hmac=505c48c6f953a7a5467c799332615ab271d1cddaec647064149924aa68996ac3","clearKey":{"keyId":"965dc2ddb1d85138ad787999a7f30ca5","key":"859695076e67fe961836b564db6d689c"}}
+        };
+
+        // 3. Grid Rendering Logic
+        const grid = document.getElementById('grid');
+
+        function loadChannels() {
+            Object.keys(channelData).forEach(id => {
+                const ch = channelData[id];
+                let token = ch.streamUrl.includes('__hdnea__=') ? ch.streamUrl.split('__hdnea__=')[1] : null;
+
+                const payload = {
+                    name: ch.name,
+                    streamUrl: ch.streamUrl,
+                    keyId: ch.clearKey.keyId,
+                    key: ch.clearKey.key,
+                    token: token
+                };
+                const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+
+                const card = document.createElement('a');
+                card.href = `player.html#${encoded}`;
+                card.className = "channel-card";
+                card.innerHTML = `
+                    <div class="logo-placeholder">
+                        <span style="font-size:40px;">📺</span>
+                    </div>
+                    <div class="channel-name">${ch.name}</div>
+                    <div class="live-status">
+                        <div class="dot"></div>
+                        LIVE NOW • 4K ULTRA
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        loadChannels();
+    </script>
+</body>
+</html>

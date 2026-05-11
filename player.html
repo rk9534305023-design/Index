@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ROUSHAN LIVE - Player</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.7.11/shaka-player.ui.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.7.11/controls.min.css">
+
+    <script>
+    (function(){
+        "use strict";
+        const THRESHOLD = 160;
+        let devtoolsOpen = false;
+        function detectDevTools() {
+            return (window.outerWidth - window.innerWidth > THRESHOLD) || (window.outerHeight - window.innerHeight > THRESHOLD);
+        }
+        function destroyPage() {
+            if (devtoolsOpen) return;
+            devtoolsOpen = true;
+            document.documentElement.innerHTML = '';
+            document.body.innerHTML = '<div style="color:red;font-size:24px;text-align:center;margin-top:20vh;">⛔ SECURITY VIOLATION</div>';
+        }
+        setInterval(() => { if (!devtoolsOpen && detectDevTools()) destroyPage(); }, 500);
+        document.addEventListener('contextmenu', e => e.preventDefault());
+    })();
+    </script>
+
+    <style>
+        /* RGB Animation for Channel Name */
+        @keyframes rgbText {
+            0% { color: #ff0000; text-shadow: 0 0 10px rgba(255,0,0,0.5); }
+            20% { color: #ffff00; text-shadow: 0 0 10px rgba(255,255,0,0.5); }
+            40% { color: #00ff00; text-shadow: 0 0 10px rgba(0,255,0,0.5); }
+            60% { color: #00ffff; text-shadow: 0 0 10px rgba(0,255,255,0.5); }
+            80% { color: #0000ff; text-shadow: 0 0 10px rgba(0,0,255,0.5); }
+            100% { color: #ff00ff; text-shadow: 0 0 10px rgba(255,0,255,0.5); }
+        }
+
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{background:#000;height:100vh;display:flex;flex-direction:column;font-family: sans-serif; overflow: hidden;}
+        
+        /* Top bar matching reference photo layout */
+        .top-bar {
+            background: #000;
+            padding: 12px 15px;
+            border-bottom: 2px solid #00ff00; /* Neon green border */
+            z-index: 10;
+        }
+
+        /* Animated RGB Channel Name */
+        #channelTitle {
+            font-size: 20px;
+            font-weight: bold;
+            animation: rgbText 5s infinite linear;
+        }
+
+        #playerContainer {
+            flex: 1;
+            position: relative;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .shaka-video-container {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        .loading-msg {
+            color: white;
+            position: absolute;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: center;
+            z-index: 5;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <div id="channelTitle">ROUSHAN LIVE</div>
+    </div>
+
+    <div id="playerContainer">
+        <div class="loading-msg" id="loadingMsg">⏳ SECURING CONNECTION...</div>
+    </div>
+
+    <script>
+        const COOKIE_NAME = '__hdnea__';
+        const REFERER = 'https://www.jiotv.co/';
+        const USER_AGENT = 'plaYtv/7.1.5 (Linux; Android 13) ExoPlayerLib/2.11.6';
+
+        // 1. Decode channel data from URL hash
+        let channelData = null;
+        try {
+            const hash = location.hash.substring(1);
+            if (hash) {
+                const json = decodeURIComponent(escape(atob(hash)));
+                channelData = JSON.parse(json);
+            }
+        } catch(e) {
+            document.getElementById('loadingMsg').innerHTML = '❌ DATA ERROR';
+        }
+
+        if (channelData) {
+            document.getElementById('channelTitle').textContent = channelData.name || 'ROUSHAN LIVE';
+            document.title = (channelData.name || 'Stream') + " - ROUSHAN LIVE";
+        }
+
+        // 2. Initialize Shaka Player
+        function initPlayer() {
+            shaka.polyfill.installAll();
+            if (!shaka.Player.isBrowserSupported()) {
+                document.getElementById('loadingMsg').innerHTML = '❌ BROWSER NOT SUPPORTED';
+                return;
+            }
+
+            const container = document.getElementById('playerContainer');
+            const video = document.createElement('video');
+            video.style.width = '100%';
+            video.style.height = '100%';
+            video.autoplay = true;
+            video.playsInline = true;
+            container.appendChild(video);
+
+            const player = new shaka.Player();
+            const ui = new shaka.ui.Overlay(player, container, video);
+
+            // Configure ClearKey DRM
+            if (channelData.keyId && channelData.key) {
+                player.configure({
+                    drm: {
+                        clearKeys: { [channelData.keyId]: channelData.key }
+                    }
+                });
+            }
+
+            // Headers & Authentication Token Injection
+            player.getNetworkingEngine().registerRequestFilter((type, request) => {
+                request.headers['Referer'] = REFERER;
+                request.headers['User-Agent'] = USER_AGENT;
+
+                if (channelData.token) {
+                    const uri = request.uris[0];
+                    const separator = uri.includes('?') ? '&' : '?';
+                    request.uris[0] = uri + separator + COOKIE_NAME + '=' + channelData.token;
+                }
+            });
+
+            player.attach(video).then(() => {
+                return player.load(channelData.streamUrl);
+            }).then(() => {
+                document.getElementById('loadingMsg').style.display = 'none';
+            }).catch(e => {
+                console.error(e);
+                container.innerHTML = `<div class="loading-msg">❌ PLAYBACK FAILED</div>`;
+            });
+        }
+
+        if (channelData && channelData.streamUrl) {
+            initPlayer();
+        } else {
+            document.getElementById('loadingMsg').innerHTML = '❌ NO STREAM FOUND';
+        }
+    </script>
+</body>
+</html>
